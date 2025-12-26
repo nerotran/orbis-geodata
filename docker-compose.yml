@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: orbis-db
+    environment:
+      POSTGRES_DB: orbis
+      POSTGRES_USER: orbis
+      POSTGRES_PASSWORD: orbis_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - orbis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbis -d orbis"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: orbis-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://orbis:orbis_dev@db:5432/orbis
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./alembic:/app/alembic
+      - ./scripts:/app/scripts
+    entrypoint: ["/bin/bash", "/app/scripts/entrypoint.sh"]
+
+  # One-time setup: docker-compose --profile seed up seed
+  seed:
+    build: .
+    container_name: orbis-seed
+    profiles: ["seed"]
+    environment:
+      DATABASE_URL: postgresql://orbis:orbis_dev@db:5432/orbis
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./alembic:/app/alembic
+      - ./scripts:/app/scripts
+    entrypoint: ["/bin/bash", "/app/scripts/seed.sh"]
+
+volumes:
+  orbis_data:

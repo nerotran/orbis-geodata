@@ -1,0 +1,28 @@
+# Web framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+
+# Database
+sqlalchemy>=2.0.0
+geoalchemy2>=0.14.0
+psycopg2-binary>=2.9.9
+alembic>=1.13.0
+
+# GIS
+geopandas>=0.14.0
+shapely>=2.0.0
+pyproj>=3.6.0
+fiona>=1.9.0
+
+# Serialization
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+geojson>=3.1.0
+
+# Export formats
+topojson>=1.8
+
+# Development
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+httpx>=0.26.0
